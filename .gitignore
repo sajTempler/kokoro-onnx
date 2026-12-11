@@ -9,6 +9,7 @@ wheels/
 # General
 *.pt
 *.onnx
+*.safetensors
 .DS_Store
 *.wav
 *.json

@@ -62,6 +62,25 @@ That's it! `audio.wav` should be created.
 
 </details>
 
+## Apple Silicon (MLX)
+
+On Apple Silicon Macs, `KokoroMLX` runs Kokoro-82M directly on Metal using MLX with custom fused `AdaIN1d + Snake1D` + overlap-save FFT convolution kernels, coalesced bidirectional LSTM kernels, and GEMM overlap-add lowerings for `ConvTranspose1d` and inverse STFT. ALBERT, duration LSTMs, `InstanceNorm` moments, `SineGen` phase accumulation, and STFT/iSTFT remain in `fp32` for exact duration parity, while decoder/generator convolutions and acoustic LSTM recurrent weights run in `fp16`.
+
+```console
+pip install -U "kokoro-onnx[mlx]"
+```
+
+```python
+from kokoro_onnx import KokoroMLX
+
+kokoro = KokoroMLX("kokoro-v1.0.onnx", "voices-v1.0.bin")
+samples, sample_rate = kokoro.create("Hello from MLX.", voice="af_heart", speed=1.1, lang="en-us")
+```
+
+On first load, weights (with `weight_norm` already folded) are extracted from `kokoro-v1.0.onnx` and atomically cached beside it as `kokoro-v1.0.mlx.safetensors` (rebuilt automatically if the source ONNX file changes or the cache is corrupt). Binary weight files are not tracked in this repo.
+
+Measured on an Apple M2 (`af_heart`, `speed=1.1`) vs CPU `onnxruntime` 1.32.0: **8.1×–11.1×** faster (`329 ms → 41 ms` for 15 phonemes; `1,560 ms → 140 ms` for 130 phonemes / 7.58 s audio, RTF `0.0185`), with 5/5 identical phoneme durations and `0.9987–0.9991` log-spectral cosine similarity.
+
 ## Examples
 
 See [examples](examples)

@@ -407,3 +407,11 @@ class Kokoro:
 
     def get_voices(self) -> list[str]:
         return sorted(self.voices.keys())
+
+
+def __getattr__(name: str):
+    if name == "KokoroMLX":
+        from .mlx_backend import KokoroMLX
+
+        return KokoroMLX
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
